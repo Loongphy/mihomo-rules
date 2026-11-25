@@ -214,9 +214,14 @@ rules:
 
 
   - GEOSITE,youtube,📹 YouTube # Google 规则包含 Youtube，需提前
-  - GEOSITE,google@cn,DIRECT
+  - DOMAIN,update.googleapis.com,DIRECT
+  - DOMAIN,tools.google.com,DIRECT
+  - DOMAIN,dl.google.com,DIRECT
+  - DOMAIN-SUFFIX,gvt1.com,DIRECT
+  - DOMAIN-SUFFIX,gvt1-cn.com,DIRECT
+  - DOMAIN,chromeskills.pa.googleapis.com,🔍 Google
   - GEOIP,google,🔍 Google,no-resolve
-  - GEOSITE,google,🔍 Google # 别单独分流 Gemini 了，容易报国家地区不支持
+  - GEOSITE,google,🔍 Google
   - GEOSITE,openai,💬 OpenAI
   - GEOSITE,category-ai-!cn,💬 OpenAI
   - DOMAIN-SUFFIX,openai.azure.com,💬 OpenAI # Azure OpenAI，须在 microsoft 直连兜底前
