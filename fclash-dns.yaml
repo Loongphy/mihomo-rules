@@ -1,0 +1,50 @@
+# FlClash DNS 参考配置（对应「设置 -> DNS」UI 覆写项）
+#
+# FlClash 采用按字段局部合并（仅覆盖勾选的 dns-override-keys），
+# 请在 FlClash DNS 设置中确保勾选以下对应项（尤其 fallback 须勾选并留空 []，
+# 以覆盖机场订阅自带的国内 fallback，避免境外域名触发国内 DNS 泄露）：
+#   - ipv6
+#   - prefer-h3
+#   - respect-rules
+#   - enhanced-mode
+#   - fake-ip-filter
+#   - default-nameserver
+#   - nameserver
+#   - fallback (置空 [])
+#   - proxy-server-nameserver
+#   - direct-nameserver
+# 另：请在「VPN 设置」中开启 dnsHijacking，并保持「关闭 IPv6」。
+
+ipv6: false
+
+dns:
+  enable: true
+  ipv6: false
+  prefer-h3: true
+  respect-rules: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "*.lan"
+    - localhost.ptlogin2.qq.com
+    - "*.openai.com"
+    - "*.chatgpt.com"
+    - "*.oaistatic.com"
+    - chat.openai.com
+    - auth.openai.com
+    - openai.com
+    - "*.oaiusercontent.com"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://cloudflare-dns.com/dns-query#h3=true
+    - https://dns.google/dns-query#h3=true
+  fallback: []
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query

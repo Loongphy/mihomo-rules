@@ -1,248 +1,223 @@
 proxy-groups:
-  - name: 🚀 默认
-    type: select
-    proxies: [💸 低倍率自动, 🇭🇰 香港自动, 🇯🇵 日本自动, 🇺🇸 美国自动, 🇺🇸 美国, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🌐 全部, DIRECT]
-
-  - name: 💬 OpenAI
-    type: select
-    proxies: [🇺🇸 美国, 🇯🇵 日本, 🇸🇬 新加坡, 🌐 全部]
-
-  - name: Ⓜ️ Microsoft
-    type: select
-    proxies: [🇺🇸 美国自动, DIRECT, 🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 🍎 Apple
-    type: select
-    proxies: [DIRECT, 🚀 默认, 🇺🇸 美国自动, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 🔍 Google
-    type: select
-    proxies: [🇺🇸 美国自动, 🇭🇰 香港自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动,  🇺🇸 美国, 💬 OpenAI]
-
-  - name: 📹 YouTube
-    type: select
-    proxies: [🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🇺🇸 美国自动, 🌐 全部]
-
-  - name: 🎭 Mask
-    type: select
-    include-all: true
-
-  - name: 📲 Telegram
-    type: select
-    proxies: [🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 🐦 X
-    type: select
-    proxies: [🚀 默认, 🇭🇰 香港自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 📘 Facebook
-    type: select
-    proxies: [🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 📷 Instagram
-    type: select
-    proxies: [🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 💰 PayPal
-    type: select
-    proxies: [DIRECT, 🚀 默认, 🇭🇰 香港, 🇯🇵 日本, 🇨🇳 台湾, 🇸🇬 新加坡, 🇺🇸 美国, 🌐 全部]
-
-  - name: 💸 低倍率自动
+  - name: 🌐 全部
     type: url-test
     include-all: true
     tolerance: 100
-    interval: 100
-    filter: "(?i)(?=.*?(0\\.\\d+\\s*(x|倍)|x\\s*0\\.\\d+)).*$"
-    exclude-filter: "(?=.*?(送中|中转)).*$"
+    interval: 300
+    exclude-filter: "(?=.*?(流量|剩余|期|company-network|备用|官网)).*$"
+
+  - name: 🚀 默认
+    type: select
+    proxies: [🌐 全部, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国]
 
   - name: 🇭🇰 香港
     type: select
     include-all: true
     filter: "(?=.*?(香港|港|HK|Hong Kong|Hongkong|HKSAR)).*$"
 
-  - name: 🇭🇰 香港自动
-    type: url-test
-    include-all: true
-    tolerance: 100
-    interval: 300
-    filter: "(?=.*?(香港|港|HK|Hong Kong|Hongkong|HKSAR)).*$"
-    exclude-filter: "(?=.*?(链式|中转|美国)).*$"
-
-  - name: 🇺🇸 美国
+  - name: 🇹🇼 台湾
     type: select
     include-all: true
-    filter: "(?=.*?(美国|美|美利坚|US|USA|(?i)States|(?i)America)).*$"
-
-  - name: 🇺🇸 美国自动
-    type: url-test
-    include-all: true
-    tolerance: 200
-    interval: 300
-    filter: "(?=.*?(美国|美|美利坚|US|USA|(?i)States|(?i)America)).*$"
-    exclude-filter: "(?=.*?(链式|中转|送中)).*$"
+    filter: "(?=.*?(台湾|台|Taiwan|TW|Chinese Taipei)).*$"
 
   - name: 🇯🇵 日本
     type: select
     include-all: true
     filter: "(?=.*?(日本|日(?!利亚)|Japan|Nippon|JP|Japanese)).*$"
 
-  - name: 🇯🇵 日本自动
-    type: url-test
-    include-all: true
-    tolerance: 100
-    interval: 300
-    filter: "(?=.*?(日本|日(?!利亚)|Japan|Nippon|JP|Japanese)).*$"
-    exclude-filter: "(?=.*?(链式|中转|送中)).*$"
-
   - name: 🇸🇬 新加坡
     type: select
     include-all: true
     filter: "(?=.*?(新加坡|新|Singapore|SG|Singapura)).*$"
 
+  - name: 🇺🇸 美国
+    type: select
+    include-all: true
+    filter: "(?=.*?(美国|美|美利坚|US|USA|(?i)States|(?i)America)).*$"
+
+  - name: 💬 OpenAI
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: Ⓜ️ Microsoft
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动, DIRECT]
+
+  - name: 🍎 Apple
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动, DIRECT]
+
+  - name: 🔍 Google
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 📹 YouTube
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 🎮 Discord
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 📲 Telegram
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 🐦 X
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 📘 Facebook
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 📷 Instagram
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  - name: 💰 PayPal
+    type: select
+    proxies: [🚀 默认, 🇭🇰 香港, 🇹🇼 台湾, 🇯🇵 日本, 🇸🇬 新加坡, 🇺🇸 美国, 🇭🇰 香港自动, 🇹🇼 台湾自动, 🇯🇵 日本自动, 🇸🇬 新加坡自动, 🇺🇸 美国自动]
+
+  # 地区自动测速组（置底）
+  - name: 🇭🇰 香港自动
+    type: url-test
+    include-all-proxies: true
+    tolerance: 100
+    interval: 300
+    filter: "(?=.*?(香港|港|HK|Hong Kong|Hongkong|HKSAR)).*$"
+    exclude-filter: "(?=.*?(下载|链式|中转|美国|自建|实验性|试验性)).*$"
+
+  - name: 🇹🇼 台湾自动
+    type: url-test
+    include-all-proxies: true
+    tolerance: 100
+    interval: 300
+    filter: "(?=.*?(台湾|台|Taiwan|TW|Chinese Taipei)).*$"
+    exclude-filter: "(?=.*?(下载|链式|中转|送中|自建|实验性|试验性)).*$"
+
+  - name: 🇯🇵 日本自动
+    type: url-test
+    include-all-proxies: true
+    tolerance: 100
+    interval: 300
+    filter: "(?=.*?(日本|日(?!利亚)|Japan|Nippon|JP|Japanese)).*$"
+    exclude-filter: "(?=.*?(下载|链式|中转|送中|自建|实验性|试验性)).*$"
+
   - name: 🇸🇬 新加坡自动
     type: url-test
-    include-all: true
+    include-all-proxies: true
     tolerance: 200
     interval: 300
     filter: "(?=.*?(新加坡|新|Singapore|SG|Singapura)).*$"
-    exclude-filter: "(?=.*?(链式|中转|送中)).*$"
+    exclude-filter: "(?=.*?(下载|链式|中转|送中|自建|实验性|试验性)).*$"
 
-  - name: 🇨🇳 台湾
-    type: select
-    include-all: true
-    filter: "(?=.*?(台湾|台|Taiwan|TW|Chinese Taipei)).*$"
+  - name: 🇺🇸 美国自动
+    type: url-test
+    include-all-proxies: true
+    tolerance: 200
+    interval: 300
+    filter: "(?=.*?(美国|美|美利坚|US|USA|(?i)States|(?i)America)).*$"
+    exclude-filter: "(?=.*?(下载|链式|中转|送中|自建|实验性|试验性)).*$"
 
-  - name: 🌐 全部
-    type: select
-    include-all: true
-    exclude-filter: "(?=.*?(流量|剩余|期|company-network|备用)).*$"
-
-# # 在原有的节点上手动增加一些节点
-# +proxies:
-#   - name: US VPS
-#     type: vless
-#     server: 1.2.3.4
-#     port: 1234
-#     uuid: 75a3d74c-8f4e-4b2e-9c1f-3e7a8b2d5c9e
-#     tls: true
-#     client-fingerprint: chrome
-#     servername: aws.amazon.com
-#     network: tcp
-#     reality-opts:
-#       public-key: 123456
-#     tfo: false
-#     skip-cert-verify: false
-#     flow: xtls-rprx-vision
-
-# # 自定义监听端口，方便指纹浏览器指定代理
-# listeners:
-#   - { name: us-port, type: mixed, port: 42000, proxy: 🇺🇸 美国 }
-#   - { name: sg-port, type: mixed, port: 43000, proxy: 🇸🇬 新加坡 }
+listeners:
+  - { name: hk-port,  type: mixed, port: 42000, proxy: 🇭🇰 香港 }
+  - { name: jp-port,  type: mixed, port: 42001, proxy: 🇯🇵 日本 }
+  - { name: sg-port,  type: mixed, port: 43000, proxy: 🇸🇬 新加坡 }
+  - { name: us-port,  type: mixed, port: 39999, proxy: 🇺🇸 美国 }
+  - { name: ssh-port, type: mixed, port: 42007, proxy: 🇺🇸 美国自动 }
 
 rule-providers:
-  # Bing/Rewards + M365 门户 + 登录态链（IP 敏感域，走代理）
   ms-proxy:
     type: http
     behavior: classical
     format: yaml
     url: "https://cdn.jsdelivr.net/gh/Loongphy/mihomo-rules@main/ms-proxy.yaml"
-    # url: "https://raw.githubusercontent.com/Loongphy/mihomo-rules/main/ms-proxy.yaml"
     path: ./rules/ms-proxy.yaml
     interval: 86400
-    # proxy: 🚀 默认   # 若直连拉不动 GitHub/jsdelivr，指定一个组去拉
 
 rules:
-  - GEOSITE,category-ads-all,REJECT
-  # 微软遥测/埋点（纯上报通道，reject 不影响功能；@telemetry 覆盖 data./telemetry./applicationinsights/aria.ms/vortex 等）
-  - GEOSITE,microsoft@telemetry,REJECT
-  - DOMAIN-SUFFIX,aria.microsoft.com,REJECT  # ARIA 管道 browser.pipe.aria
-  - DOMAIN-SUFFIX,clarity.microsoft.com,REJECT # Clarity 会话录制
-  - DOMAIN-SUFFIX,bat.bing.com,REJECT   # 广告点击跟踪
-  - DOMAIN-SUFFIX,arc.msn.com,REJECT    # MSN 广告上报
-  - DOMAIN-SUFFIX,mcdn.bilivideo.com,REJECT
-  - DOMAIN-SUFFIX,mcdn.bilivideo.cn,REJECT
-  - DOMAIN-SUFFIX,szbdyd.com,REJECT
-  - DOMAIN-REGEX,\.gov$,🇺🇸 美国自动
-  - DOMAIN-SUFFIX,afdian.com,🚀 默认
-  - DOMAIN-SUFFIX, npmjs.org, 🚀 默认
+  # 广告拦截
+  - GEOSITE,       category-ads-all,    REJECT
+  - DOMAIN-SUFFIX, mcdn.bilivideo.com,  REJECT
+  - DOMAIN-SUFFIX, mcdn.bilivideo.cn,   REJECT
+  - DOMAIN-SUFFIX, szbdyd.com,          REJECT
 
-  # IP 跳得太频繁容易触发人机验证/风控，固定 IP 最好（锁 🇯🇵日本 组内某个节点，别用自动组）
-  - GEOSITE,discord,🇯🇵 日本
+  # 通用站点
+  - DOMAIN-REGEX,  \.gov$,             🇺🇸 美国自动
+  - DOMAIN-SUFFIX, afdian.com,          🚀 默认
+  - DOMAIN-SUFFIX, npmjs.org,           🚀 默认
+  - DOMAIN-SUFFIX, browserleaks.com,    🚀 默认
+  - DOMAIN-REGEX,  ^\d+\.xyz$,        🚀 默认
 
-  # # Codex App
-  # - AND,((PROCESS-NAME,Codex.exe),(DOMAIN-SUFFIX,openai.com)),REJECT
-  # - AND,((PROCESS-NAME,Codex.exe),(DOMAIN-SUFFIX,chatgpt.com)),REJECT
-  # - AND,((PROCESS-NAME,Codex.exe),(DOMAIN-SUFFIX,oaistatic.com)),REJECT
-
-
-  # 🪟 Windows 专属
-  - GEOSITE,github,🚀 默认
-  # 微软分流：Bing 搜索+Rewards+M365 门户+登录链 → 代理（把 Ⓜ️Microsoft 组锁到目标节点）
-  # 其余微软（含下载/更新/OneDrive 客户端同步/Xbox）→ 直连，见下方 GEOSITE,microsoft,DIRECT
-  - RULE-SET,ms-proxy,Ⓜ️ Microsoft
-
-  # 自用的一些产品
-  - DOMAIN-SUFFIX, linux.do,🚀 默认
-  - DOMAIN-SUFFIX, browserleaks.com, 🚀 默认
-  - DOMAIN-REGEX, ^\d+\.xyz$, 🚀 默认 # 数字域名一般都不是啥正经网站，统一走代理
+  # 微软服务与遥测拦截（github 需在 microsoft 规则前）
+  - GEOSITE,       github,                🚀 默认
+  - RULE-SET,      ms-proxy,              Ⓜ️ Microsoft
+  - GEOSITE,       microsoft@telemetry,   REJECT
+  - DOMAIN-SUFFIX, aria.microsoft.com,    REJECT
+  - DOMAIN-SUFFIX, clarity.microsoft.com, REJECT
+  - DOMAIN-SUFFIX, bat.bing.com,          REJECT
+  - DOMAIN-SUFFIX, arc.msn.com,           REJECT
 
   # 指纹浏览器
-  - PROCESS-NAME,AdsPower Global.exe, 🎭 Mask
-  - PROCESS-NAME,HotLogin.exe, 🎭 Mask
-  - PROCESS-NAME,RoxyBrowser.exe, 🎭 Mask
-  - PROCESS-NAME,xchrome.exe, 🎭 Mask
+  - PROCESS-NAME,  AdsPower Global.exe, 🚀 默认
+  - PROCESS-NAME,  HotLogin.exe,        🚀 默认
+  - PROCESS-NAME,  RoxyBrowser.exe,     🚀 默认
+  - PROCESS-NAME,  xchrome.exe,         🚀 默认
 
   # AI 产品
-  - PROCESS-NAME,  comet.exe, 💬 OpenAI
-  - DOMAIN-SUFFIX, kimi.com, 💬 OpenAI
-  - DOMAIN-SUFFIX, cerebras.ai, 💬 OpenAI
-  - DOMAIN-SUFFIX, modal.com, 💬 OpenAI
-  - DOMAIN-SUFFIX, factory.ai, 💬 OpenAI
-  - DOMAIN-SUFFIX, api.jetbrains.ai, 💬 OpenAI
-  - DOMAIN-SUFFIX, minimaxi.com, 💬 OpenAI
-  - DOMAIN-SUFFIX, lmarena.ai, 🎭 Mask
-  - DOMAIN-SUFFIX, diabrowser.com, 🇺🇸 美国自动
-  - DOMAIN-SUFFIX, slack.com, 🇺🇸 美国自动
-  - DOMAIN-SUFFIX, perplexity.ai, 💬 OpenAI
-  - DOMAIN-SUFFIX, codeium.com, DIRECT
-  - DOMAIN-SUFFIX, devin.ai, 🇺🇸 美国自动
-  - DOMAIN-SUFFIX, opencode.ai, 🎭 Mask
+  - PROCESS-NAME,  comet.exe,           💬 OpenAI
+  - DOMAIN-SUFFIX, kimi.com,            💬 OpenAI
+  - DOMAIN-SUFFIX, cerebras.ai,         💬 OpenAI
+  - DOMAIN-SUFFIX, modal.com,           💬 OpenAI
+  - DOMAIN-SUFFIX, factory.ai,          💬 OpenAI
+  - DOMAIN-SUFFIX, api.jetbrains.ai,    💬 OpenAI
+  - DOMAIN-SUFFIX, minimaxi.com,        💬 OpenAI
+  - DOMAIN-SUFFIX, perplexity.ai,       💬 OpenAI
+  - DOMAIN-SUFFIX, diabrowser.com,      🇺🇸 美国自动
+  - DOMAIN-SUFFIX, slack.com,           🇺🇸 美国自动
+  - DOMAIN-SUFFIX, devin.ai,            🇺🇸 美国自动
+  - DOMAIN-SUFFIX, codeium.com,         DIRECT
 
-  # Hugging Face
-  - DOMAIN-KEYWORD,hf-mirror.com, DIRECT
-  - DOMAIN-SUFFIX, lmstudio.ai, DIRECT
+  # Google / YouTube（youtube 需在 google 规则前；GEOSITE 在 GEOIP 前）
+  - GEOSITE,       youtube,                        📹 YouTube
+  - DOMAIN,        update.googleapis.com,          DIRECT
+  - DOMAIN,        tools.google.com,               DIRECT
+  - DOMAIN,        dl.google.com,                  DIRECT
+  - DOMAIN-SUFFIX, gvt1.com,                       DIRECT
+  - DOMAIN-SUFFIX, gvt1-cn.com,                    DIRECT
+  - DOMAIN,        chromeskills.pa.googleapis.com, 🔍 Google
+  - GEOSITE,       google,                         🔍 Google
+  - GEOIP,         google,                         🔍 Google,no-resolve
 
+  # AI 兜底与微软直连兜底
+  - GEOSITE,       openai,              💬 OpenAI
+  - GEOSITE,       category-ai-!cn,     💬 OpenAI
+  - DOMAIN-SUFFIX, openai.azure.com,    💬 OpenAI
+  - GEOSITE,       microsoft,           DIRECT
 
-  - GEOSITE,youtube,📹 YouTube # Google 规则包含 Youtube，需提前
-  - DOMAIN,update.googleapis.com,DIRECT
-  - DOMAIN,tools.google.com,DIRECT
-  - DOMAIN,dl.google.com,DIRECT
-  - DOMAIN-SUFFIX,gvt1.com,DIRECT
-  - DOMAIN-SUFFIX,gvt1-cn.com,DIRECT
-  - DOMAIN,chromeskills.pa.googleapis.com,🔍 Google
-  - GEOIP,google,🔍 Google,no-resolve
-  - GEOSITE,google,🔍 Google
-  - GEOSITE,openai,💬 OpenAI
-  - GEOSITE,category-ai-!cn,💬 OpenAI
-  - DOMAIN-SUFFIX,openai.azure.com,💬 OpenAI # Azure OpenAI，须在 microsoft 直连兜底前
-  - GEOSITE,microsoft,DIRECT # 其余微软直连；ms-proxy/openai.azure 已提前捞走
-  - GEOSITE,x,🐦 X
-  - GEOIP,twitter,🐦 X,no-resolve
-  - GEOSITE,apple@cn,DIRECT
-  - GEOIP,apple,🍎 Apple,no-resolve
-  - GEOSITE,steam@cn,DIRECT
-  - GEOSITE,category-games@cn,DIRECT
-  - GEOSITE,telegram,📲 Telegram
-  - GEOIP,telegram,📲 Telegram,no-resolve
-  - GEOSITE,facebook,📘 Facebook
-  - GEOIP,facebook,📘 Facebook,no-resolve
-  - GEOSITE,instagram,📷 Instagram
-  - GEOSITE,paypal,💰 PayPal
+  # 社交与常用应用
+  - GEOSITE,       discord,             🎮 Discord
+  - GEOSITE,       x,                   🐦 X
+  - GEOIP,         twitter,             🐦 X,no-resolve
+  - GEOSITE,       apple@cn,            DIRECT
+  - GEOSITE,       apple,               🍎 Apple
+  - GEOIP,         apple,               🍎 Apple,no-resolve
+  - GEOSITE,       steam@cn,            DIRECT
+  - GEOSITE,       category-games@cn,   DIRECT
+  - GEOSITE,       telegram,            📲 Telegram
+  - GEOIP,         telegram,            📲 Telegram,no-resolve
+  - GEOSITE,       facebook,            📘 Facebook
+  - GEOIP,         facebook,            📘 Facebook,no-resolve
+  - GEOSITE,       instagram,           📷 Instagram
+  - GEOSITE,       paypal,              💰 PayPal
 
-  - PROCESS-NAME,SunBrowser.exe, 🎭 Mask # 由于经常使用该指纹浏览器用于 ChatGPT，所以移至底部，先尊重规则，再兜底，需要高优先级建议使用 listeners 单独指定节点
+  # SunBrowser 低优先级兜底（优先遵循上方分流规则）
+  - PROCESS-NAME,  SunBrowser.exe,      🚀 默认
 
-  - GEOIP,private,DIRECT,no-resolve
-  - GEOSITE,private,DIRECT
-  - GEOIP,CN,DIRECT,no-resolve
-  - GEOSITE,cn,DIRECT
-  - MATCH,🚀 默认
+  # 局域网、国内直连与最终兜底（GEOSITE 在 GEOIP 前）
+  - GEOSITE,       private,             DIRECT
+  - GEOIP,         private,             DIRECT,no-resolve
+  - GEOSITE,       cn,                  DIRECT
+  - GEOIP,         CN,                  DIRECT,no-resolve
+  - MATCH,         🚀 默认
