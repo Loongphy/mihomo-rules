@@ -1,0 +1,107 @@
+# ============================================================
+# 微软"直连例外"规则集（mihomo rule-provider, classical）
+# 策略：黑名单制 —— 微软全家族（GEOSITE,microsoft + microsoftrewards.com）
+#       默认走 Ⓜ️ Microsoft 代理；仅将大流量下载、更新、CDN、文件同步与
+#       显式直连例外放入本规则集（置于 GEOSITE,microsoft 之前）直连分流。
+#
+# 安全红线（严禁写入本规则集）：
+#   - 严禁写 mp.microsoft.com 宽后缀（会误杀 purchase/displaycatalog/licensing 等购买 API）
+#   - 严禁写 onedrive.live.com（大陆 DNS 投毒，直连必超时）
+#   - 严禁写 live.com / bing.com / microsoft.com / xboxlive.com / xboxservices.com /
+#     xbox.com / gamepass.com / office.com / office365.com / cloud.microsoft /
+#     microsoftonline.com / azure.com 等业务根域
+#   - 严禁写 PROCESS-NAME（避免按进程误直连 Xbox/Store 购买与登录请求）
+# ============================================================
+payload:
+  # === BEGIN MANUAL SECTION (手工维护段 / DO NOT AUTO-MODIFY) ===
+  # 说明：Edge Copilot 地区判定 3 条规则（edge.microsoft.com / config.edge.skype.com /
+  #       api.cdp.microsoft.com）显式写在覆写 rules 中、紧接 RULE-SET,ms-direct 之后，
+  #       便于直观查阅与按需开关。
+
+  # ---------- 网络连通性检测（必须直连，否则系统误判断网） ----------
+  - DOMAIN-SUFFIX,msftncsi.com
+  - DOMAIN-SUFFIX,msftconnecttest.com
+
+  # ---------- Windows Update / 传递优化(DO) / Store & Xbox 包分发 ----------
+  # 严格限定分发子域，不放宽到 mp.microsoft.com
+  - DOMAIN-SUFFIX,delivery.mp.microsoft.com
+  - DOMAIN-SUFFIX,dsp.mp.microsoft.com
+  - DOMAIN-SUFFIX,storeedgefd.dsx.mp.microsoft.com
+  - DOMAIN-SUFFIX,storeedge.microsoft.com
+  - DOMAIN-SUFFIX,windowsupdate.com
+  - DOMAIN-SUFFIX,update.microsoft.com
+  - DOMAIN-SUFFIX,download.microsoft.com
+  - DOMAIN-SUFFIX,download.prss.microsoft.com
+  - DOMAIN-SUFFIX,software-download.microsoft.com
+  - DOMAIN-SUFFIX,adl.windows.com
+  - DOMAIN-SUFFIX,emdl.ws.microsoft.com
+  - DOMAIN-SUFFIX,wdcp.microsoft.com
+  - DOMAIN-SUFFIX,packages.microsoft.com
+  - DOMAIN-SUFFIX,mcr.microsoft.com
+
+  # ---------- OneDrive / SharePoint 文件同步与存储 ----------
+  # 注意：onedrive.live.com 被 DNS 投毒，严禁直连；个人网页壳走 Ⓜ️ Microsoft
+  - DOMAIN-SUFFIX,storage.live.com
+  - DOMAIN,api.onedrive.com
+  - DOMAIN-SUFFIX,1drv.com
+  - DOMAIN-SUFFIX,1drv.ms
+  - DOMAIN-SUFFIX,sharepoint.com
+  - DOMAIN-SUFFIX,sharepointonline.com
+
+  # ---------- 下载跳转短链 ----------
+  - DOMAIN-SUFFIX,aka.ms
+  - DOMAIN-SUFFIX,go.microsoft.com
+  # === END MANUAL SECTION ===
+
+  # === BEGIN AUTO SECTION (大流量统计沉淀段) ===
+  # 初始名单依据近 56 天 Sparkle traffic-stats.json 历史大流量统计沉淀
+
+  # ---------- 开发工具与扩展 ----------
+  - DOMAIN-SUFFIX,download.visualstudio.microsoft.com # VS 安装器 (~8.26 GB)
+  - DOMAIN-SUFFIX,vsassets.io                       # VS/VSCode 扩展市场 CDN (~282 MB)
+  - DOMAIN-SUFFIX,vscode-cdn.net                    # VSCode CDN (~19 MB)
+  - DOMAIN,update.code.visualstudio.com             # VSCode 更新
+  - DOMAIN,code.visualstudio.com                    # VSCode 官网/下载 (~59 MB)
+  - DOMAIN-SUFFIX,nuget.org                         # NuGet 包 (~64 MB)
+  - DOMAIN-SUFFIX,powershellgallery.com             # PSGallery 模块
+  - DOMAIN-SUFFIX,cdn.winget.microsoft.com          # WinGet 源 (~397 MB)
+
+  # ---------- Office C2R / OneCDN / 静态 CDN ----------
+  - DOMAIN-SUFFIX,officecdn.microsoft.com           # Office C2R 更新
+  - DOMAIN-SUFFIX,officecdn-microsoft-com.akamaized.net
+  - DOMAIN-SUFFIX,cdn.office.net                    # Office C2R / 资源 CDN (~1.11 GB)
+  - DOMAIN-SUFFIX,resources.office.net              # Office 资源 (~220+ MB)
+  - DOMAIN-SUFFIX,osi.office.net                    # Office Hubble 内容 (~20 MB)
+  - DOMAIN-SUFFIX,static.microsoft                  # OneCDN / Teams 静态资源 (~1.43 GB)
+  - DOMAIN-SUFFIX,sfx.ms                            # OneDrive 客户端/静态资源 (~177 MB)
+  - DOMAIN-SUFFIX,msocdn.com                        # Office 内容 CDN
+  - DOMAIN-SUFFIX,msecnd.net                        # 传统 MS CDN
+  - DOMAIN-SUFFIX,msedge.net                        # Edge/WebView2 更新与 CDN
+  - DOMAIN-SUFFIX,wcpstatic.microsoft.com           # 门户静态资源 (~21 MB)
+  - DOMAIN-SUFFIX,uhf.microsoft.com                 # 通用页头静态资源 (~15 MB)
+  - DOMAIN-SUFFIX,cdn-dynmedia-1.microsoft.com      # 官网动态媒体 CDN (~19 MB)
+  - DOMAIN-SUFFIX,img-s-msn-com.akamaized.net       # MSN 图片 CDN (~226 MB)
+  - DOMAIN-SUFFIX,assets.msn.com                    # MSN 静态资源 (~106 MB)
+  - DOMAIN-SUFFIX,assets.msn.cn                     # MSN CN 静态资源 (~95 MB)
+  - DOMAIN-SUFFIX,img-s.msn.cn                      # MSN CN 图片 (~158 MB)
+
+  # ---------- Azure Blob & CDN（OpenAI 依赖域已由规则前序 GEOSITE,openai 保护） ----------
+  - DOMAIN-SUFFIX,blob.core.windows.net             # VS/OneDrive 等大文件存储 (~841 MB)
+  - DOMAIN-SUFFIX,azureedge.net                     # Azure CDN (~66 MB)
+
+  # ---------- Xbox / Store 静态图片与游戏资产（不含登录/购买/业务 API） ----------
+  - DOMAIN-SUFFIX,dlassets.xboxlive.com
+  - DOMAIN-SUFFIX,dlassets-ssl.xboxlive.com
+  - DOMAIN-SUFFIX,images-eds-ssl.xboxlive.com
+  - DOMAIN-SUFFIX,assets1.xboxlive.com
+  - DOMAIN-SUFFIX,assets2.xboxlive.com
+  - DOMAIN-SUFFIX,images-ssl.xbox.com
+  - DOMAIN-SUFFIX,m-img.xbox.com
+  - DOMAIN-SUFFIX,cms-assets.xboxservices.com
+  - DOMAIN-SUFFIX,store-images.microsoft.com
+  - DOMAIN-SUFFIX,store-images.s-microsoft.com
+
+  # ---------- 文档与支持静态页 ----------
+  - DOMAIN,learn.microsoft.com                      # Microsoft Learn 文档 (~416 MB)
+  - DOMAIN,support.microsoft.com                    # Microsoft Support 文档 (~32 MB)
+  # === END AUTO SECTION ===

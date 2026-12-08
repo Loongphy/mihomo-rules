@@ -31,79 +31,68 @@ listeners:
   - { name: jp-port, type: mixed, port: 42001, proxy: 🇯🇵 日本自动 }
 ```
 
-## 微软分流（ms-proxy）
+## 微软分流
 
-`ms-proxy.yaml` 是远程规则集（rule-provider），把"IP 区域敏感"的微软域单独捞出来走代理，其余微软域全部直连。覆写中引用方式：
+> [!WARNING]
+> **历史白名单方案已废弃**：原白名单方式因 Bing Rewards、Xbox / Game Pass、Microsoft Store、Copilot 等业务依赖大量跨子域的认证、地区判定与风控接口（如 `prod.rewardsplatform.microsoft.com`、`emerald.xboxservices.com`、`fpt.microsoft.com`、`commerce.microsoft.com`），漏收其中一环即会导致出口 IP 不一致或触发异常，且每新增业务域都需要抓包补全、维护成本高；改为黑名单制后，微软域名家族整体走 `Ⓜ️ Microsoft` 即可保证业务链路出口一致，只需把大流量下载与 CDN 放进直连规则集。
 
 ```yaml
 rule-providers:
-  ms-proxy:
+  ms-direct:
     type: http
     behavior: classical
     format: yaml
-    url: "https://cdn.jsdelivr.net/gh/Loongphy/mihomo-rules@main/ms-proxy.yaml"
-    path: ./rules/ms-proxy.yaml
+    url: "https://cdn.jsdelivr.net/gh/Loongphy/mihomo-rules@main/ms-direct.yaml"
+    path: ./rules/ms-direct.yaml
     interval: 86400
 
 rules:
-  # 遥测/埋点直接拒绝（纯上报通道，不影响功能）
-  - GEOSITE,microsoft@telemetry,REJECT      # data./telemetry./applicationinsights/aria.ms/vortex 等
-  - DOMAIN-SUFFIX,aria.microsoft.com,REJECT # ARIA 管道 browser.pipe.aria
+  # 遥测/埋点直接拒绝（须在 ms-direct 与 microsoft 之前）
+  - GEOSITE,microsoft@telemetry,REJECT
+  - DOMAIN-SUFFIX,aria.microsoft.com,REJECT
   - DOMAIN-SUFFIX,clarity.microsoft.com,REJECT
-  - DOMAIN-SUFFIX,bat.bing.com,REJECT       # 广告点击跟踪（顺手省代理流量）
-  - DOMAIN-SUFFIX,arc.msn.com,REJECT        # MSN 广告上报
+  - DOMAIN-SUFFIX,bat.bing.com,REJECT
+  - DOMAIN-SUFFIX,bat.bing.net,REJECT
+  - DOMAIN-SUFFIX,arc.msn.com,REJECT
 
-  # github 必须在 microsoft 兜底前（geosite:microsoft 包含 github）
+  # github 必须在 microsoft 之前（geosite:microsoft 包含 github）
   - GEOSITE,github,🚀 默认
 
-  # IP 区域敏感业务 → 代理（组内手动锁定目标节点，别用自动组）
-  - RULE-SET,ms-proxy,Ⓜ️ Microsoft
+  # 下载/更新/CDN/同步直连列表 + Edge 地区判定直连（必须在 microsoft 之前）
+  - RULE-SET,ms-direct,DIRECT
+  - DOMAIN-SUFFIX,edge.microsoft.com,DIRECT
+  - DOMAIN,config.edge.skype.com,DIRECT
+  - DOMAIN-SUFFIX,api.cdp.microsoft.com,DIRECT
 
-  # Azure OpenAI（须在 GEOSITE,microsoft 直连兜底之前）
-  - DOMAIN-SUFFIX,openai.azure.com,💬 OpenAI
+  # 整个微软家族（含 Bing Rewards / Xbox / M365 / Copilot / openai.azure.com）统一走 Ⓜ️ Microsoft
+  - GEOSITE,microsoft,Ⓜ️ Microsoft
+  - DOMAIN-SUFFIX,microsoftrewards.com,Ⓜ️ Microsoft  # geosite:microsoft 漏收
 
-  # 其余微软全部直连（下载/更新/OneDrive 客户端同步/Xbox/SharePoint/CDN）
-  - GEOSITE,microsoft,DIRECT
+  # 其余海外 AI 兜底（排在 microsoft 之后，避免抢走微软 AI / Azure OpenAI）
+  - GEOSITE,openai,💬 OpenAI
+  - GEOSITE,category-ai-!cn,💬 OpenAI
 ```
 
-> [!NOTE]
-> `GEOSITE,microsoft` 包含 github/onedrive/xbox 等子集，顺序必须保证 github 规则在前。
+### 规则说明
 
-### 覆盖的产品
+| 分类 | 规则 / 域名 | 策略 | 作用说明 |
+|---|---|---|---|
+| Edge Copilot 开关 | `edge.microsoft.com` `config.edge.skype.com` `api.cdp.microsoft.com` | `DIRECT` | `msedge.exe` 定期拉取 ECS 功能开关并按请求 IP 下发地区配置；直连返回 CN 配置从而隐藏 Copilot 侧栏图标，注释或删除这 3 条落入 `Ⓜ️ Microsoft` 即可恢复图标（`Local State` 的 `variations_country` 需重启 Edge 后随下次下发刷新） |
+| 遥测 / 埋点拦截 | `microsoft@telemetry` `aria.microsoft.com` `clarity.microsoft.com` `bat.bing.com` `bat.bing.net` `arc.msn.com` | `REJECT` | 拦截纯上报与广告跟踪通道（ARIA 管道、Clarity、Bing 广告跟踪、MSN 广告上报），不影响业务功能 |
+| 网络连通性检测 | `msftncsi.com` `msftconnecttest.com` | `DIRECT`（`ms-direct`） | Windows 系统网络连通性（NCSI）探测，防止误判无网络连接 |
+| 系统 / Store / Xbox 分发 | `delivery.mp.microsoft.com` `dsp.mp.microsoft.com` `storeedgefd.dsx.mp.microsoft.com` `storeedge.microsoft.com` | `DIRECT`（`ms-direct`） | Windows Update、传递优化（DO）及 Microsoft Store / Xbox 游戏安装包高速下载分发 |
+| 系统与官方下载 | `windowsupdate.com` `update.microsoft.com` `download.microsoft.com` `download.prss.microsoft.com` `software-download.microsoft.com` `adl.windows.com` `emdl.ws.microsoft.com` `wdcp.microsoft.com` | `DIRECT`（`ms-direct`） | 系统补丁、官方镜像、VSCode/Playwright 安装包（`download.prss`）、Edge/商店元数据与 Defender 云特征库下载 |
+| 软件源 / 容器镜像 | `packages.microsoft.com` `mcr.microsoft.com` | `DIRECT`（`ms-direct`） | Linux 软件仓库与 Microsoft 容器镜像拉取 |
+| 开发工具与扩展 | `download.visualstudio.microsoft.com` `vsassets.io` `vscode-cdn.net` `update.code.visualstudio.com` `code.visualstudio.com` `nuget.org` `powershellgallery.com` `cdn.winget.microsoft.com` | `DIRECT`（`ms-direct`） | VS 安装器、VS/VSCode 扩展市场与更新、NuGet 包、PSGallery 模块及 WinGet 源 |
+| Office / OneCDN / 静态 CDN | `officecdn.microsoft.com` `officecdn-microsoft-com.akamaized.net` `cdn.office.net` `resources.office.net` `osi.office.net` `static.microsoft` `sfx.ms` `msocdn.com` `msecnd.net` `msedge.net` `wcpstatic.microsoft.com` `uhf.microsoft.com` `cdn-dynmedia-1.microsoft.com` `img-s-msn-com.akamaized.net` `assets.msn.*` `img-s.msn.cn` | `DIRECT`（`ms-direct`） | Office Click-to-Run 更新、OneCDN / Teams / MSN / 官网门户纯静态资源与图片 CDN |
+| OneDrive / SharePoint 同步 | `storage.live.com` `api.onedrive.com` `1drv.com` `1drv.ms` `sharepoint.com` `sharepointonline.com` | `DIRECT`（`ms-direct`） | OneDrive 客户端文件同步、短链下载与 SharePoint 文件传输 |
+| Azure 存储与 CDN | `blob.core.windows.net` `azureedge.net` | `DIRECT`（`ms-direct`） | VS / OneDrive 分片大文件等 Azure Blob 与 CDN 下载落地 |
+| Xbox / Store 静态图片 | `dlassets*.xboxlive.com` `images-eds-ssl.xboxlive.com` `assets1/2.xboxlive.com` `images-ssl.xbox.com` `m-img.xbox.com` `cms-assets.xboxservices.com` `store-images.*microsoft.com` | `DIRECT`（`ms-direct`） | 游戏封面、截图、商品图与布局静态资源，不涉及账号与购买接口 |
+| 文档与跳转短链 | `learn.microsoft.com` `support.microsoft.com` `aka.ms` `go.microsoft.com` | `DIRECT`（`ms-direct`） | 微软官方文档、支持页面及下载跳转短链 |
+| 微软全家族业务兜底 | `GEOSITE,microsoft` `microsoftrewards.com` | `Ⓜ️ Microsoft` | 统一代理 Bing 搜索 / Rewards、Xbox / Game Pass、MSA / AAD 登录态、OneDrive 网页壳（`onedrive.live.com`）、M365 门户、Copilot 与 `openai.azure.com`；安卓端 [fclash-override.js](./fclash-override.js) 直接使用 `GEOSITE,microsoft -> Ⓜ️ Microsoft` |
 
-| 分组 | 域名 | 说明 |
-|---|---|---|
-| Bing 搜索 + Microsoft Rewards | `bing.com` `bing.com.cn` `bing.net` `bingapis` `bingstatic` `bingvisualsearch` `dictate.ms` `engkoo.com` `microsoftapp.net` `copilot.*` | 搜索、`rewards.bing.com`、`/rewards/panelflyout`、`/msrewards/api` 全部同源覆盖；Rewards 计分要求与登录态同 IP 区域 |
-| MSA/AAD 登录态 | `login./account./signup./hip.live.com` `microsoftonline.com` `account.microsoft.com` `msauth*` `msftauth*` `msftidentity` `passport.net` `autologon.microsoftazuread-sso.com` | Rewards 与 M365 共用；刻意不含 `live.com` 后缀（`storage.live.com` 是下载域） |
-| OneDrive 网页端 | `onedrive.live.com` | 网页外壳在大陆被 DNS 投毒，必须代理；客户端同步/下载域（`storage.live.com` `api.onedrive.com` `*.files.1drv.com` `1drv.ms`）直连可用，不代理 |
-| M365 门户 | `cloud.microsoft`（m365/word/excel/powerpoint/outlook/teams/admin…）`office.com` `office365.com` `microsoft365.com` `officeapps.live.com` `graph./substrate.*` | Copilot 区域判定走 auth+API，已全部覆盖 |
-| Office 在线应用/内容 | `microsoftpersonalcontent.com` `officeapps.live.com` `onenote.com` `sway.com` `microsoftstream.com` `whiteboard.microsoft.com` | OneDrive 个人内容、OneNote、Sway、Stream、白板 |
-| 协作 | `teams.microsoft.com` `microsoftteams.com` `trouter.skype.com` `yammer.com` `yammerusercontent.com` | Teams 网页版及消息通道、Viva Engage |
-| 邮箱 | `outlook.com` `outlook.live.com` | Outlook 网页版/API |
-| Power Platform | `powerbi.com` `powerapps.com` `powerautomate.com` | 官方 M365 端点列表收录 |
-
-### 刻意走直连的
-
-- **下载/更新/CDN**：`*.mp.microsoft.com`、`windowsupdate/update.microsoft.com`、`officecdn*`、`cdn.office.net`、`msocdn`/`msecnd`/`azureedge`、`sharepoint.com`、`storage.live.com`、`api.onedrive.com`、`*.files.1drv.com`、`1drv.ms`、`xboxlive`、`blob.core.windows.net` —— 由 `GEOSITE,microsoft→DIRECT` 兜底
-- **遥测/广告**：`*.events.data.*`、`aria.microsoft.com`、`clarity.*`、`arc.msn.com`、`bat.bing.com` —— 覆写里 `REJECT`（纯上报，不影响功能）
-- **CDN/静态**：`res.cdn.office.net`、`shell.cdn.office.net`、`uhf/wcpstatic.microsoft.com` —— 直连更快，不参与区域判定
-
-### Edge Copilot 图标显隐
-
-`msedge.exe` 每隔几分钟拉取 `edge.microsoft.com` 与 `config.edge.skype.com`（Edge 服务配置 / ECS 功能开关），**按请求 IP 下发地区功能开关**：
-
-- **直连（本仓库现状）**：CN IP → `variations_country=CN` → Copilot 侧栏图标隐藏 ✅ 想隐藏就保持直连
-- **走代理**：非 CN IP → Copilot 图标恢复
-
-如需恢复图标，把这三条加进 `ms-proxy.yaml`（或覆写 rules 中 `GEOSITE,microsoft` 之前）：
-
-```yaml
-- DOMAIN-SUFFIX,edge.microsoft.com
-- DOMAIN,config.edge.skype.com
-- DOMAIN-SUFFIX,api.cdp.microsoft.com
-```
-
-已写入 `Local State` 的 `variations_country` 可能需重启 Edge 后随下次配置下发刷新。Copilot 聊天本体域（`copilot.microsoft.com`、`copilot.com`、`sydney.bing.com`）一直在 `ms-proxy` 内，不受影响。
+> [!WARNING]
+> `ms-direct.yaml` 严禁加入 `mp.microsoft.com`（会误杀 Store/Xbox 购买与许可 API）、`onedrive.live.com`（大陆被 DNS 投毒，直连超时）、业务根域（`live.com`/`bing.com`/`microsoft.com`/`xboxservices.com`/`office.com`/`cloud.microsoft`）或 `PROCESS-NAME` 规则。
 
 ## 额外说明
 

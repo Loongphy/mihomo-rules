@@ -128,12 +128,12 @@ listeners:
   - { name: ssh-port, type: mixed, port: 42007, proxy: 🇺🇸 美国自动 }
 
 rule-providers:
-  ms-proxy:
+  ms-direct:
     type: http
     behavior: classical
     format: yaml
-    url: "https://cdn.jsdelivr.net/gh/Loongphy/mihomo-rules@main/ms-proxy.yaml"
-    path: ./rules/ms-proxy.yaml
+    url: "https://cdn.jsdelivr.net/gh/Loongphy/mihomo-rules@main/ms-direct.yaml"
+    path: ./rules/ms-direct.yaml
     interval: 86400
 
 rules:
@@ -143,21 +143,20 @@ rules:
   - DOMAIN-SUFFIX, mcdn.bilivideo.cn,   REJECT
   - DOMAIN-SUFFIX, szbdyd.com,          REJECT
 
+  # 微软遥测 / 埋点拦截（须在 ms-direct 与 microsoft 之前）
+  - GEOSITE,       microsoft@telemetry,   REJECT
+  - DOMAIN-SUFFIX, aria.microsoft.com,    REJECT
+  - DOMAIN-SUFFIX, clarity.microsoft.com, REJECT
+  - DOMAIN-SUFFIX, bat.bing.com,          REJECT
+  - DOMAIN-SUFFIX, bat.bing.net,          REJECT
+  - DOMAIN-SUFFIX, arc.msn.com,           REJECT
+
   # 通用站点
   - DOMAIN-REGEX,  \.gov$,             🇺🇸 美国自动
   - DOMAIN-SUFFIX, afdian.com,          🚀 默认
   - DOMAIN-SUFFIX, npmjs.org,           🚀 默认
   - DOMAIN-SUFFIX, browserleaks.com,    🚀 默认
   - DOMAIN-REGEX,  ^\d+\.xyz$,        🚀 默认
-
-  # 微软服务与遥测拦截（github 需在 microsoft 规则前）
-  - GEOSITE,       github,                🚀 默认
-  - RULE-SET,      ms-proxy,              Ⓜ️ Microsoft
-  - GEOSITE,       microsoft@telemetry,   REJECT
-  - DOMAIN-SUFFIX, aria.microsoft.com,    REJECT
-  - DOMAIN-SUFFIX, clarity.microsoft.com, REJECT
-  - DOMAIN-SUFFIX, bat.bing.com,          REJECT
-  - DOMAIN-SUFFIX, arc.msn.com,           REJECT
 
   # 指纹浏览器
   - PROCESS-NAME,  AdsPower Global.exe, 🚀 默认
@@ -190,11 +189,19 @@ rules:
   - GEOSITE,       google,                         🔍 Google
   - GEOIP,         google,                         🔍 Google,no-resolve
 
-  # AI 兜底与微软直连兜底
+  # 微软分流（黑名单制：下载/CDN 与 Edge 判定直连，其余含 AI/Copilot/Xbox/Rewards/Azure OpenAI 全走 Ⓜ️ Microsoft）
+  # 顺序约束：github 须在 microsoft 前；ms-direct 与 Edge 判定须在 microsoft 前；microsoft 须在 category-ai-!cn 前
+  - GEOSITE,       github,                🚀 默认
+  - RULE-SET,      ms-direct,             DIRECT
+  - DOMAIN-SUFFIX, edge.microsoft.com,    DIRECT  # Edge Copilot 地区判定（直连返回 CN，隐藏侧栏图标）
+  - DOMAIN,        config.edge.skype.com, DIRECT  # Edge ECS 功能开关
+  - DOMAIN-SUFFIX, api.cdp.microsoft.com, DIRECT  # Edge / UUP 配置下发
+  - GEOSITE,       microsoft,             Ⓜ️ Microsoft
+  - DOMAIN-SUFFIX, microsoftrewards.com,  Ⓜ️ Microsoft  # geosite:microsoft 漏收
+
+  # 其余海外 AI 兜底（排在 microsoft 之后，确保微软 AI / Copilot / openai.azure.com 归 Ⓜ️ Microsoft）
   - GEOSITE,       openai,              💬 OpenAI
-  - GEOSITE,       category-ai-!cn,     💬 OpenAI
-  - DOMAIN-SUFFIX, openai.azure.com,    💬 OpenAI
-  - GEOSITE,       microsoft,           DIRECT
+  - GEOSITE,       category-ai-!cn,      💬 OpenAI
 
   # 社交与常用应用
   - GEOSITE,       discord,             🎮 Discord

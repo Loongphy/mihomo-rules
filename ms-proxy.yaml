@@ -1,3 +1,5 @@
+# [DEPRECATED] 本规则集已废弃，不再维护，仅保留文件以兼容已有远程引用。
+# 当前已改用黑名单制直连规则集 ms-direct.yaml（默认 GEOSITE,microsoft 走代理，仅大流量下载/CDN 走直连）。
 # ============================================================
 # 微软"需走代理"规则集（mihomo rule-provider, classical）
 # 依据：抓取 www.bing.com / m365.cloud.microsoft 实际页面调用域名
