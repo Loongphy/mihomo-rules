@@ -48,7 +48,7 @@ const main = (config) => {
       'include-all': true,
       tolerance: 100,
       interval: 300,
-      'exclude-filter': '(?=.*?(流量|剩余|期|company-network|备用|官网)).*$',
+      'exclude-filter': '(?=.*?(流量|剩余|期|company-network|备用|官网|自建|链式|落地|实验性|试验性)).*$',
     },
     {
       name: '🚀 默认',
@@ -77,7 +77,7 @@ const main = (config) => {
       name: '🇹🇼 台湾',
       type: 'select',
       'include-all': true,
-      filter: '(?=.*?(台湾|台|Taiwan|TW|Chinese Taipei)).*$',
+      filter: '(?=.*?(台湾|台|Taiwan|TW|ROC|Republic of China|Chinese Taipei)).*$',
     },
     {
       name: '🇯🇵 日本',
@@ -162,7 +162,7 @@ const main = (config) => {
       'include-all-proxies': true,
       tolerance: 100,
       interval: 300,
-      filter: '(?=.*?(台湾|台|Taiwan|TW|Chinese Taipei)).*$',
+      filter: '(?=.*?(台湾|台|Taiwan|TW|ROC|Republic of China|Chinese Taipei)).*$',
       'exclude-filter': '(?=.*?(下载|链式|中转|送中|自建|实验性|试验性)).*$',
     },
     {
@@ -212,6 +212,7 @@ const main = (config) => {
     'DOMAIN-REGEX,\\.gov$,🇺🇸 美国自动',
     'DOMAIN-SUFFIX,afdian.com,🚀 默认',
     'DOMAIN-SUFFIX,npmjs.org,🚀 默认',
+    'DOMAIN-SUFFIX,linux.do,🚀 默认',
     'DOMAIN-SUFFIX,browserleaks.com,🚀 默认',
     'DOMAIN-REGEX,^\\d+\\.xyz$,🚀 默认',
 
@@ -236,7 +237,11 @@ const main = (config) => {
     'DOMAIN-SUFFIX,diabrowser.com,🇺🇸 美国自动',
     'DOMAIN-SUFFIX,slack.com,🇺🇸 美国自动',
     'DOMAIN-SUFFIX,devin.ai,🇺🇸 美国自动',
+    'DOMAIN-SUFFIX,workbuddy.ai,🇺🇸 美国自动',
+    'DOMAIN-SUFFIX,codebuddy.ai,🇺🇸 美国自动',
     'DOMAIN-SUFFIX,codeium.com,DIRECT',
+    'DOMAIN-SUFFIX,cursor.com,🚀 默认',
+    'DOMAIN-SUFFIX,artificialanalysis.ai,🚀 默认',
     'PROCESS-NAME,com.openai.chatgpt,💬 OpenAI',
     'PROCESS-NAME,com.anthropic.claude,💬 OpenAI',
     'PROCESS-NAME,ai.x.grok,💬 OpenAI',
